@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BookOpenCheck, CheckCircle2, GraduationCap, Moon, Sparkles, Sun } from 'lucide-react'
+import { CheckCircle2, GraduationCap, Moon, Sparkles, Sun } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 
 export default function AuthPage() {
-  const { login, register, loginDemo } = useAuth()
+  const { login, register } = useAuth()
   const { dark, toggleTheme } = useTheme()
   const navigate = useNavigate()
 
@@ -40,19 +40,6 @@ export default function AuthPage() {
       navigate('/')
     } catch (err) {
       setError(err?.response?.data?.detail || 'Authentication failed. Please check your details.')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const handleDemo = async () => {
-    setError('')
-    setBusy(true)
-    try {
-      await loginDemo()
-      navigate('/')
-    } catch {
-      setError('Could not sign into demo account. Ensure backend API is running.')
     } finally {
       setBusy(false)
     }
@@ -108,7 +95,7 @@ export default function AuthPage() {
         </div>
 
         <p className="text-xs text-indigo-200/80">
-          Pre-loaded demo includes 9 VTU 2025 Scheme Semester 3 CSE subjects & labs.
+          Supports automatic syllabus PDF extraction or optional VTU Semester 3 starter subjects on signup.
         </p>
       </div>
 
@@ -246,22 +233,6 @@ export default function AuthPage() {
               {busy ? 'Please wait...' : mode === 'login' ? 'Sign In to StudyTrack' : 'Create Student Account'}
             </button>
           </form>
-
-          <div className="my-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-            <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">or explore instantly</span>
-            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-          </div>
-
-          <button
-            type="button"
-            onClick={handleDemo}
-            disabled={busy}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
-          >
-            <BookOpenCheck className="h-4 w-4" />
-            Try Demo Account (VTU Sem 3 Seeded)
-          </button>
         </div>
       </div>
     </div>

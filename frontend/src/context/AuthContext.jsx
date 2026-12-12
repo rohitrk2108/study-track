@@ -43,13 +43,6 @@ export function AuthProvider({ children }) {
     return res.data.user
   }
 
-  const loginDemo = async () => {
-    const res = await api.post('/auth/demo')
-    localStorage.setItem('studytrack_token', res.data.access_token)
-    setUser(res.data.user)
-    return res.data.user
-  }
-
   const updateProfile = async (payload) => {
     const res = await api.put('/auth/profile', payload)
     setUser(res.data)
@@ -63,7 +56,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, register, loginDemo, updateProfile, logout, refreshUser }}
+      value={{ user, loading, login, register, updateProfile, logout, refreshUser }}
     >
       {children}
     </AuthContext.Provider>

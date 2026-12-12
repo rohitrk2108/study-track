@@ -40,9 +40,22 @@ def test_full_backend_flow():
     assert r.status_code == 200
     assert r.json()["status"] == "ok"
 
-    # 2. Demo login (seeds VTU Sem 3 syllabus)
-    r = client.post("/api/auth/demo")
-    assert r.status_code == 200
+    # 2. Verify demo endpoint is removed and register a fresh user
+    assert client.post("/api/auth/demo").status_code == 404
+    import uuid
+    email = f"test_{uuid.uuid4().hex[:8]}@studytrack.edu"
+    r = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Test Student",
+            "email": email,
+            "password": "Password123!",
+            "semester": 3,
+            "daily_target_hours": 3.0,
+            "load_sample_syllabus": True,
+        },
+    )
+    assert r.status_code == 201
     token = r.json()["access_token"]
     headers = {"Authorization": f"Bearer {token}"}
 

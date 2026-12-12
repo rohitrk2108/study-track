@@ -46,30 +46,6 @@ def login(payload: UserLogin, db: Session = Depends(get_db)):
     return {"access_token": token, "token_type": "bearer", "user": user}
 
 
-@router.post("/demo", response_model=TokenOut)
-def login_demo(db: Session = Depends(get_db)):
-    """Sign in or initialize the pre-seeded VTU Semester 3 demo student account."""
-    demo_email = "student@studytrack.edu"
-    user = db.query(User).filter(User.email == demo_email).first()
-    if not user:
-        user = User(
-            name="Aarav Sharma",
-            email=demo_email,
-            password_hash=hash_password("StudyTrack@2026"),
-            college="VTU Engineering",
-            branch="Computer Science & Engineering",
-            semester=3,
-            daily_target_hours=3.0,
-        )
-        db.add(user)
-        db.commit()
-        db.refresh(user)
-        seed_demo_data_for_user(db, user)
-
-    token = create_access_token(user.id, user.email)
-    return {"access_token": token, "token_type": "bearer", "user": user}
-
-
 @router.get("/me", response_model=UserOut)
 def get_me(current_user: User = Depends(get_current_user)):
     return current_user

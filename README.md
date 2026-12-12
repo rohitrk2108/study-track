@@ -34,4 +34,4 @@ cd frontend
 npm run dev
 ```
 
-Open `http://localhost:5173` and click **"Try Demo Account (VTU Sem 3 Seeded)"** or register your own account.
+Open `http://localhost:5173`, create a student account (with optional VTU Semester 3 starter subjects), or upload your own syllabus PDF.
