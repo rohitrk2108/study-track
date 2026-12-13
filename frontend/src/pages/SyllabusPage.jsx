@@ -10,7 +10,6 @@ import {
   FileUp,
   Loader2,
   Plus,
-  Sparkles,
   Trash2,
 } from 'lucide-react'
 import api from '../api/client'
@@ -104,13 +103,6 @@ export default function SyllabusPage() {
     }
   }
 
-  const handleLoadSample = async () => {
-    setBanner('')
-    const res = await api.post('/syllabus/load-sample')
-    setBanner(res.data.message)
-    await fetchSubjects()
-  }
-
   const handleCreateSubject = async (e) => {
     e.preventDefault()
     await api.post('/subjects', {
@@ -171,13 +163,6 @@ export default function SyllabusPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button
-            onClick={handleLoadSample}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300"
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            Load VTU Sem 3 Sample
-          </button>
           <button
             onClick={() => setShowAddSubj(true)}
             className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700"
@@ -270,7 +255,7 @@ export default function SyllabusPage() {
           <BookOpen className="mx-auto h-10 w-10 text-slate-400" />
           <h3 className="mt-3 text-base font-bold text-slate-900 dark:text-white">No subjects yet</h3>
           <p className="mt-1 text-xs text-slate-500">
-            Upload a syllabus PDF above, add a subject manually, or load the VTU Semester 3 sample syllabus.
+            Upload a syllabus PDF above or add a subject manually to start tracking your modules and topics.
           </p>
         </div>
       ) : (

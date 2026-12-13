@@ -20,7 +20,7 @@ from app.schemas import (
     TopicOut,
     TopicUpdate,
 )
-from app.seed_data import VTU_SEM3_SYLLABUS, import_syllabus_payload
+from app.seed_data import import_syllabus_payload
 from app.services import serialize_subject_detail, serialize_subject_summary
 
 router = APIRouter(prefix="/api", tags=["Syllabus & Subjects"])
@@ -301,20 +301,3 @@ def import_parsed_syllabus(
     created = import_syllabus_payload(db, current_user.id, payload.subjects, mark_sample_progress=False)
     db.commit()
     return {"imported_count": len(created), "subject_ids": [s.id for s in created]}
-
-
-@router.post("/syllabus/load-sample")
-def load_sample_vtu_syllabus(
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Load the VTU 2025 Scheme Semester 3 CSE sample syllabus for the current user."""
-    existing_codes = {
-        row[0] for row in db.query(Subject.code).filter(Subject.user_id == current_user.id).all()
-    }
-    to_import = [s for s in VTU_SEM3_SYLLABUS if s["code"] not in existing_codes]
-    if not to_import:
-        return {"imported_count": 0, "message": "Sample VTU Semester 3 subjects are already loaded."}
-    created = import_syllabus_payload(db, current_user.id, to_import, mark_sample_progress=False)
-    db.commit()
-    return {"imported_count": len(created), "message": f"Loaded {len(created)} VTU Semester 3 subjects."}

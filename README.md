@@ -34,4 +34,4 @@ cd frontend
 npm run dev
 ```
 
-Open `http://localhost:5173`, create a student account (with optional VTU Semester 3 starter subjects), or upload your own syllabus PDF.
+Open `http://localhost:5173`, create a student account, and upload your syllabus PDF or add subjects manually.

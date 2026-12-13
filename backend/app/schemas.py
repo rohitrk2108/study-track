@@ -12,7 +12,6 @@ class UserCreate(BaseModel):
     branch: str = "Computer Science & Engineering"
     semester: int = 3
     daily_target_hours: float = 3.0
-    load_sample_syllabus: bool = True
 
 
 class UserLogin(BaseModel):

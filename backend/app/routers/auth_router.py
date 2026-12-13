@@ -5,7 +5,6 @@ from app.auth import create_access_token, get_current_user, hash_password, verif
 from app.database import get_db
 from app.models import User
 from app.schemas import TokenOut, UserCreate, UserLogin, UserOut, UserUpdate
-from app.seed_data import seed_demo_data_for_user
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
@@ -28,9 +27,6 @@ def register(payload: UserCreate, db: Session = Depends(get_db)):
     db.add(user)
     db.commit()
     db.refresh(user)
-
-    if payload.load_sample_syllabus:
-        seed_demo_data_for_user(db, user)
 
     token = create_access_token(user.id, user.email)
     return {"access_token": token, "token_type": "bearer", "user": user}

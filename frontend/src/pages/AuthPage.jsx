@@ -18,7 +18,6 @@ export default function AuthPage() {
     branch: 'Computer Science & Engineering',
     semester: 3,
     daily_target_hours: 3,
-    load_sample_syllabus: true,
   })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -95,7 +94,7 @@ export default function AuthPage() {
         </div>
 
         <p className="text-xs text-indigo-200/80">
-          Supports automatic syllabus PDF extraction or optional VTU Semester 3 starter subjects on signup.
+          Upload your engineering syllabus PDF to start tracking modules, labs, and daily study goals.
         </p>
       </div>
 
@@ -180,49 +179,35 @@ export default function AuthPage() {
             </div>
 
             {mode === 'register' && (
-              <>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      Semester
-                    </label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={8}
-                      value={form.semester}
-                      onChange={(e) => setForm({ ...form, semester: e.target.value })}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      Daily Target (hrs)
-                    </label>
-                    <input
-                      type="number"
-                      step="0.5"
-                      min={1}
-                      max={14}
-                      value={form.daily_target_hours}
-                      onChange={(e) => setForm({ ...form, daily_target_hours: e.target.value })}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800"
-                    />
-                  </div>
-                </div>
-
-                <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-slate-800/60">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Semester
+                  </label>
                   <input
-                    type="checkbox"
-                    checked={form.load_sample_syllabus}
-                    onChange={(e) => setForm({ ...form, load_sample_syllabus: e.target.checked })}
-                    className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    type="number"
+                    min={1}
+                    max={8}
+                    value={form.semester}
+                    onChange={(e) => setForm({ ...form, semester: e.target.value })}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800"
                   />
-                  <span className="text-slate-600 dark:text-slate-300">
-                    Load sample VTU Semester 3 CSE syllabus (9 subjects)
-                  </span>
-                </label>
-              </>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Daily Target (hrs)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    min={1}
+                    max={14}
+                    value={form.daily_target_hours}
+                    onChange={(e) => setForm({ ...form, daily_target_hours: e.target.value })}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800"
+                  />
+                </div>
+              </div>
             )}
 
             <button

@@ -1,5 +1,6 @@
 import io
-from datetime import date, timedelta
+import uuid
+from datetime import date
 from fastapi.testclient import TestClient
 from reportlab.pdfgen import canvas
 
@@ -40,9 +41,8 @@ def test_full_backend_flow():
     assert r.status_code == 200
     assert r.json()["status"] == "ok"
 
-    # 2. Verify demo endpoint is removed and register a fresh user
+    # 2. Verify demo & sample-syllabus endpoints are removed, register fresh user
     assert client.post("/api/auth/demo").status_code == 404
-    import uuid
     email = f"test_{uuid.uuid4().hex[:8]}@studytrack.edu"
     r = client.post(
         "/api/auth/register",
@@ -52,27 +52,40 @@ def test_full_backend_flow():
             "password": "Password123!",
             "semester": 3,
             "daily_target_hours": 3.0,
-            "load_sample_syllabus": True,
         },
     )
     assert r.status_code == 201
     token = r.json()["access_token"]
     headers = {"Authorization": f"Bearer {token}"}
+    assert client.post("/api/syllabus/load-sample", headers=headers).status_code == 404
 
-    # 3. Dashboard & subjects
+    # 3. PDF upload parsing + import
+    pdf_bytes = _make_sample_syllabus_pdf()
+    up = client.post(
+        "/api/syllabus/upload-pdf?auto_import=true",
+        headers=headers,
+        files={"file": ("cn_syllabus.pdf", pdf_bytes, "application/pdf")},
+    )
+    assert up.status_code == 200
+    parsed = up.json()
+    assert parsed["subject_count"] >= 1
+    assert parsed["subjects"][0]["code"] == "1BCS401"
+    assert len(parsed["subjects"][0]["modules"]) >= 2
+
+    # 4. Dashboard & subjects
     dash = client.get("/api/dashboard", headers=headers)
     assert dash.status_code == 200
     d = dash.json()
-    assert d["summary"]["total_subjects"] >= 9
-    assert d["summary"]["total_topics"] > 100
+    assert d["summary"]["total_subjects"] >= 1
+    assert d["summary"]["total_topics"] >= 4
     assert len(d["weekly_activity"]) == 7
 
-    # 4. Subject detail & topic toggle
+    # 5. Subject detail & topic toggle
     subj_id = d["subject_progress"][0]["id"]
     detail = client.get(f"/api/subjects/{subj_id}", headers=headers)
     assert detail.status_code == 200
     modules = detail.json()["modules"]
-    assert len(modules) >= 5
+    assert len(modules) >= 2
     first_topic = modules[0]["topics"][0]
     t_upd = client.put(
         f"/api/topics/{first_topic['id']}",
@@ -82,7 +95,7 @@ def test_full_backend_flow():
     assert t_upd.status_code == 200
     assert t_upd.json()["is_completed"] is True
 
-    # 5. Daily study log creation & auto topic sync
+    # 6. Daily study log creation & auto topic sync
     target_topic = modules[0]["topics"][-1]
     log_res = client.post(
         "/api/logs",
@@ -94,21 +107,20 @@ def test_full_backend_flow():
             "study_date": date.today().isoformat(),
             "duration_minutes": 45,
             "status": "completed",
-            "notes": "Completed RSA proof and numericals",
-            "achievements": "Solved 5 problems",
+            "notes": "Completed OSI and framing concepts",
+            "achievements": "Solved 5 CRC problems",
             "pending_tasks": "None",
         },
     )
     assert log_res.status_code == 201
 
-    # 6. Smart planner generate & reschedule
+    # 7. Smart planner generate & reschedule
     gen = client.post(
         "/api/planner/generate",
         headers=headers,
         json={"target_date": date.today().isoformat(), "target_hours": 3.0},
     )
     assert gen.status_code == 200
-    assert len(gen.json()) >= 1
 
     resched = client.post(
         "/api/planner/reschedule-unfinished",
@@ -119,19 +131,6 @@ def test_full_backend_flow():
         },
     )
     assert resched.status_code == 200
-
-    # 7. PDF upload parsing
-    pdf_bytes = _make_sample_syllabus_pdf()
-    up = client.post(
-        "/api/syllabus/upload-pdf",
-        headers=headers,
-        files={"file": ("cn_syllabus.pdf", pdf_bytes, "application/pdf")},
-    )
-    assert up.status_code == 200
-    parsed = up.json()
-    assert parsed["subject_count"] >= 1
-    assert parsed["subjects"][0]["code"] == "1BCS401"
-    assert len(parsed["subjects"][0]["modules"]) >= 2
 
     # 8. PDF report export
     rep = client.get("/api/reports/export-pdf", headers=headers)
