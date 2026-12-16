@@ -6,6 +6,7 @@ from app.config import get_settings
 from app.database import get_db
 from app.models import User
 from app.schemas import TokenOut, UserCreate, UserLogin, UserOut, UserUpdate
+from app.seed_data import ensure_default_syllabus_for_user
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 settings = get_settings()
@@ -30,6 +31,8 @@ def register(payload: UserCreate, db: Session = Depends(get_db)):
         role=role,
     )
     db.add(user)
+    db.flush()
+    ensure_default_syllabus_for_user(db, user.id, commit=False)
     db.commit()
     db.refresh(user)
 

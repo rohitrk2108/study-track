@@ -9,12 +9,14 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.config import get_settings
 from app.database import Base, engine, ensure_schema_updates, sync_configured_owners
 from app.routers import analytics_router, auth_router, logs_router, owner_router, planner_router, syllabus_router
+from app.seed_data import sync_default_syllabus_for_all_users
 
 settings = get_settings()
 
 Base.metadata.create_all(bind=engine)
 ensure_schema_updates()
 sync_configured_owners()
+sync_default_syllabus_for_all_users()
 
 app = FastAPI(
     title=settings.PROJECT_NAME,

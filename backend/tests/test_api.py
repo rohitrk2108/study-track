@@ -59,6 +59,22 @@ def test_full_backend_flow():
     headers = {"Authorization": f"Bearer {token}"}
     assert client.post("/api/syllabus/load-sample", headers=headers).status_code == 404
 
+    # Newly registered users receive all 9 Sem 3 courses on their dashboard
+    initial_dash = client.get("/api/dashboard", headers=headers)
+    assert initial_dash.status_code == 200
+    initial_codes = {s["code"] for s in initial_dash.json()["subject_progress"]}
+    assert {
+        "1BMATCS301",
+        "1BCS302",
+        "1BCS303",
+        "1BCS304",
+        "1BCS305",
+        "1BCSL306",
+        "1BCSL307A",
+        "1BAIL307A",
+        "1BCP308",
+    }.issubset(initial_codes)
+
     # 3. PDF upload parsing + import
     pdf_bytes = _make_sample_syllabus_pdf()
     up = client.post(
