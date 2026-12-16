@@ -138,6 +138,53 @@ def test_full_backend_flow():
     assert rep.headers["content-type"] == "application/pdf"
     assert rep.content.startswith(b"%PDF")
 
+    # 9. Owner access control, claim, and data explorer
+    assert client.get("/api/owner/overview", headers=headers).status_code == 403
+
+    from app.routers import owner_router
+
+    prev_key = owner_router.settings.OWNER_SETUP_KEY
+    owner_router.settings.OWNER_SETUP_KEY = "test-owner-secret-key"
+    try:
+        bad_claim = client.post("/api/owner/claim", headers=headers, json={"setup_key": "wrong-key"})
+        assert bad_claim.status_code == 403
+
+        good_claim = client.post("/api/owner/claim", headers=headers, json={"setup_key": "test-owner-secret-key"})
+        assert good_claim.status_code == 200
+        assert good_claim.json()["is_owner"] is True
+        assert good_claim.json()["role"] == "owner"
+
+        ov = client.get("/api/owner/overview", headers=headers)
+        assert ov.status_code == 200
+        assert ov.json()["counts"]["users"] >= 1
+        assert ov.json()["counts"]["subjects"] >= 1
+
+        users_res = client.get("/api/owner/users", headers=headers)
+        assert users_res.status_code == 200
+        test_user_id = good_claim.json()["id"]
+
+        user_data = client.get(f"/api/owner/users/{test_user_id}/data", headers=headers)
+        assert user_data.status_code == 200
+        assert len(user_data.json()["subjects"]) >= 1
+
+        tbl = client.get("/api/owner/tables/subjects", headers=headers)
+        assert tbl.status_code == 200
+        assert "password_hash" not in tbl.json()["columns"]
+
+        upd = client.patch(
+            f"/api/owner/tables/subjects/{subj_id}",
+            headers=headers,
+            json={"credits": 5},
+        )
+        assert upd.status_code == 200
+        assert upd.json()["credits"] == 5
+
+        backup = client.get("/api/owner/export-json", headers=headers)
+        assert backup.status_code == 200
+        assert "subjects" in backup.json()["tables"]
+    finally:
+        owner_router.settings.OWNER_SETUP_KEY = prev_key
+
     print("ALL_BACKEND_TESTS_PASSED")
 
 

@@ -6,6 +6,7 @@ import AnalyticsPage from './pages/AnalyticsPage'
 import AuthPage from './pages/AuthPage'
 import DailyLogPage from './pages/DailyLogPage'
 import DashboardPage from './pages/DashboardPage'
+import OwnerConsolePage from './pages/OwnerConsolePage'
 import PlannerPage from './pages/PlannerPage'
 import SubjectDetailPage from './pages/SubjectDetailPage'
 import SyllabusPage from './pages/SyllabusPage'
@@ -43,6 +44,7 @@ export default function App() {
             <Route path="logs" element={<DailyLogPage />} />
             <Route path="planner" element={<PlannerPage />} />
             <Route path="analytics" element={<AnalyticsPage />} />
+            <Route path="owner" element={<OwnerConsolePage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

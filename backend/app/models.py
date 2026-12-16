@@ -28,12 +28,17 @@ class User(Base):
     branch = Column(String(120), default="Computer Science & Engineering")
     semester = Column(Integer, default=3)
     daily_target_hours = Column(Float, default=3.0)
+    role = Column(String(20), default="student", nullable=False)  # student, owner
     created_at = Column(DateTime, default=datetime.utcnow)
 
     subjects = relationship("Subject", back_populates="user", cascade="all, delete-orphan")
     study_logs = relationship("StudyLog", back_populates="user", cascade="all, delete-orphan")
     planner_tasks = relationship("PlannerTask", back_populates="user", cascade="all, delete-orphan")
     deadlines = relationship("Deadline", back_populates="user", cascade="all, delete-orphan")
+
+    @property
+    def is_owner(self) -> bool:
+        return self.role == "owner"
 
 
 class Subject(Base):

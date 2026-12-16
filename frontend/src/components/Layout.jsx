@@ -15,6 +15,7 @@ import {
   Menu,
   Moon,
   Plus,
+  ShieldCheck,
   Sun,
   X,
 } from 'lucide-react'
@@ -83,7 +84,10 @@ export default function Layout() {
         </div>
 
         <nav className="space-y-1.5">
-          {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+          {[
+            ...NAV_ITEMS,
+            ...(user?.is_owner ? [{ to: '/owner', label: 'Owner Console', icon: ShieldCheck }] : []),
+          ].map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
@@ -136,7 +140,14 @@ export default function Layout() {
 
         <div className="flex items-center justify-between rounded-xl bg-slate-100/80 px-3 py-2.5 dark:bg-slate-800/70">
           <div className="min-w-0">
-            <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">{user?.name}</p>
+            <div className="flex items-center gap-1.5">
+              <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">{user?.name}</p>
+              {user?.is_owner && (
+                <span className="shrink-0 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-300">
+                  Owner
+                </span>
+              )}
+            </div>
             <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">{user?.email}</p>
           </div>
           <button

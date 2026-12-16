@@ -49,6 +49,12 @@ export function AuthProvider({ children }) {
     return res.data
   }
 
+  const claimOwner = async (setupKey) => {
+    const res = await api.post('/owner/claim', { setup_key: setupKey })
+    setUser(res.data)
+    return res.data
+  }
+
   const logout = () => {
     localStorage.removeItem('studytrack_token')
     setUser(null)
@@ -56,7 +62,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, register, updateProfile, logout, refreshUser }}
+      value={{ user, loading, login, register, updateProfile, claimOwner, logout, refreshUser }}
     >
       {children}
     </AuthContext.Provider>

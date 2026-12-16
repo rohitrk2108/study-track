@@ -7,12 +7,14 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import get_settings
-from app.database import Base, engine
-from app.routers import analytics_router, auth_router, logs_router, planner_router, syllabus_router
+from app.database import Base, engine, ensure_schema_updates, sync_configured_owners
+from app.routers import analytics_router, auth_router, logs_router, owner_router, planner_router, syllabus_router
 
 settings = get_settings()
 
 Base.metadata.create_all(bind=engine)
+ensure_schema_updates()
+sync_configured_owners()
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -33,6 +35,7 @@ app.include_router(syllabus_router.router)
 app.include_router(logs_router.router)
 app.include_router(planner_router.router)
 app.include_router(analytics_router.router)
+app.include_router(owner_router.router)
 
 
 @app.get("/api/health")

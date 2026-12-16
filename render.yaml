@@ -12,3 +12,7 @@ services:
         value: sqlite:///./studytrack.db
       - key: CORS_ORIGINS
         value: "*"
+      - key: OWNER_EMAILS
+        sync: false
+      - key: OWNER_SETUP_KEY
+        generateValue: true

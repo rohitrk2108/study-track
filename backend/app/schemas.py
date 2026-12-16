@@ -35,10 +35,26 @@ class UserOut(BaseModel):
     branch: str
     semester: int
     daily_target_hours: float
+    role: str = "student"
+    is_owner: bool = False
     created_at: datetime
 
     class Config:
         from_attributes = True
+
+
+class OwnerClaimRequest(BaseModel):
+    setup_key: str = Field(..., min_length=4, max_length=200)
+
+
+class OwnerUserUpdate(BaseModel):
+    name: Optional[str] = Field(default=None, min_length=2, max_length=120)
+    college: Optional[str] = None
+    branch: Optional[str] = None
+    semester: Optional[int] = Field(default=None, ge=1, le=8)
+    daily_target_hours: Optional[float] = Field(default=None, ge=0.5, le=16.0)
+    role: Optional[str] = Field(default=None, pattern="^(student|owner)$")
+    new_password: Optional[str] = Field(default=None, min_length=6, max_length=128)
 
 
 class TokenOut(BaseModel):
